@@ -2,46 +2,38 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>PW 1.3.6 — Расписание фарма</title>
 <script src="https://telegram.org"></script>
 <style>
-:root{--bg:var(--tg-theme-bg-color,#17212b);--sec-bg:var(--tg-theme-secondary-bg-color,#232e3c);--text:var(--tg-theme-text-color,#f5f5f5);--hint:var(--tg-theme-hint-color,#708499);--btn:var(--tg-theme-button-color,#5288c1);--btn-text:var(--tg-theme-button-text-color,#ffffff);--green:#31b545;--yellow:#e5a93c;--red:#e53935}
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-body{background:var(--bg);color:var(--text);padding:14px;padding-bottom:40px}
+:root{--bg:var(--tg-theme-bg-color,#17212b);--sec:var(--tg-theme-secondary-bg-color,#232e3c);--txt:var(--tg-theme-text-color,#f5f5f5);--hnt:var(--tg-theme-hint-color,#708499);--btn:var(--tg-theme-button-color,#5288c1);--btxt:var(--tg-theme-button-text-color,#fff)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+body{background:var(--bg);color:var(--txt);padding:14px 14px 40px}
 h1{font-size:20px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
-.card{background:var(--sec-bg);border-radius:12px;padding:14px;margin-bottom:14px;box-shadow:0 2px 6px rgba(0,0,0,0.15)}
-.profile-row{display:flex;gap:8px;margin-top:8px}
-input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);background:var(--bg);color:var(--text);font-size:14px;outline:none}
-label{font-size:12px;color:var(--hint);display:block;margin-bottom:4px;margin-top:8px}
-.btn{background:var(--btn);color:var(--btn-text);border:none;border-radius:8px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer;text-align:center}
-.btn:active{opacity:0.8}
-.btn-sm{padding:6px 10px;font-size:12px}
-.btn-green{background:var(--green);color:#fff}
-.btn-yellow{background:var(--yellow);color:#111}
-.btn-red{background:var(--red);color:#fff}
-.btn-outline{background:transparent;border:1px solid var(--hint);color:var(--text)}
-.raid-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
-.raid-title{font-size:17px;font-weight:700}
-.raid-time{font-size:13px;color:var(--btn);font-weight:600;margin-bottom:6px}
-.raid-desc{font-size:13px;color:var(--hint);margin-bottom:10px;white-space:pre-line}
-.actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:12px}
-.section-label{font-size:12px;font-weight:700;text-transform:uppercase;color:var(--hint);margin:8px 0 6px}
-.player-list{display:flex;flex-direction:column;gap:5px}
-.player-item{display:flex;justify-content:space-between;align-items:center;background:var(--bg);padding:7px 10px;border-radius:8px;font-size:13px}
-.badge{padding:2px 7px;border-radius:6px;font-size:11px;font-weight:600}
-.c-wb{background:#8d5524;color:#fff}.c-ep{background:#e0ac69;color:#111}.c-wf{background:#9c27b0;color:#fff}.c-wr{background:#d32f2f;color:#fff}.c-mg{background:#1976d2;color:#fff}.c-ea{background:#388e3c;color:#fff}
-.hidden{display:none!important}
-.empty{text-align:center;color:var(--hint);padding:30px 10px;font-size:14px}
+.card{background:var(--sec);border-radius:12px;padding:14px;margin-bottom:14px}
+.row{display:flex;gap:8px;margin-top:8px}
+input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:var(--bg);color:var(--txt);font-size:14px;outline:none}
+label{font-size:12px;color:var(--hnt);display:block;margin:8px 0 4px}
+.btn{background:var(--btn);color:var(--btxt);border:none;border-radius:8px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer}
+.sm{padding:6px 10px;font-size:12px}.gr{background:#31b545;color:#fff}.yl{background:#e5a93c;color:#111}.rd{background:#e53935;color:#fff}.ol{background:transparent;border:1px solid var(--hnt);color:var(--txt)}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+.tt{font-size:17px;font-weight:700}.tm{font-size:13px;color:var(--btn);font-weight:600;margin-bottom:6px}
+.ds{font-size:13px;color:var(--hnt);margin-bottom:10px;white-space:pre-line}
+.act{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:12px}
+.lb{font-size:12px;font-weight:700;text-transform:uppercase;color:var(--hnt);margin:8px 0 6px}
+.pl{display:flex;flex-direction:column;gap:5px}
+.pi{display:flex;justify-content:space-between;align-items:center;background:var(--bg);padding:7px 10px;border-radius:8px;font-size:13px}
+.bg{padding:2px 7px;border-radius:6px;font-size:11px;font-weight:600;color:#fff}
+.hide{display:none!important}.emp{text-align:center;color:var(--hnt);padding:30px 10px;font-size:14px}
 </style>
 </head>
 <body>
-<h1><span>⚔️ Расписание клана</span><button id="toggleAdminBtn" class="btn btn-sm hidden">+ Сбор</button></h1>
+<h1><span>⚔️ Расписание клана</span><button id="admBtn" class="btn sm hide">+ Сбор</button></h1>
 <div class="card">
-<div style="font-size:13px;color:var(--hint);">Твой профиль для записи:</div>
-<div class="profile-row">
-<input type="text" id="playerNick" placeholder="Игровой ник">
-<select id="playerClass" style="max-width:145px;">
+<div style="font-size:13px;color:var(--hnt)">Твой профиль для записи:</div>
+<div class="row">
+<input type="text" id="nick" placeholder="Игровой ник">
+<select id="cls" style="max-width:145px">
 <option value="Оборотень">🐯 Оборотень</option>
 <option value="Жрец">🕊️ Жрец</option>
 <option value="Друид">🦊 Друид</option>
@@ -51,10 +43,10 @@ label{font-size:12px;color:var(--hint);display:block;margin-bottom:4px;margin-to
 </select>
 </div>
 </div>
-<div id="adminPanel" class="card hidden">
-<div style="font-weight:700;margin-bottom:6px;">Новый сбор на фарм / рейд</div>
+<div id="admBox" class="card hide">
+<div style="font-weight:700;margin-bottom:6px">Новый сбор на фарм / рейд</div>
 <label>Шаблон активности</label>
-<select id="raidPreset">
+<select id="preset">
 <option value="">— Выбрать шаблон или написать свой —</option>
 <option value="Луна (Фарм кремней)">🌙 Луна (Фарм кремней)</option>
 <option value="Луна (Фаст накидки)">⚡ Луна (Фаст накидки)</option>
@@ -65,32 +57,25 @@ label{font-size:12px;color:var(--hint);display:block;margin-bottom:4px;margin-to
 <option value="Мировые питы (РБ)">🐉 Мировые питы (РБ)</option>
 </select>
 <label>Название сбора</label>
-<input type="text" id="raidTitle" placeholder="Например: Луна 2 захода">
+<input type="text" id="rTitle" placeholder="Например: Луна 2 захода">
 <label>Дата и время (МСК)</label>
-<input type="text" id="raidTime" placeholder="Например: Сегодня в 20:30 МСК">
+<input type="text" id="rTime" placeholder="Например: Сегодня в 20:30 МСК">
 <label>Лимит мест в пати</label>
-<select id="raidLimit">
-<option value="6" selected>6 человек (стандарт пати, остальные в запас)</option>
+<select id="rLimit">
+<option value="6" selected>6 человек (стандарт пати)</option>
 <option value="10">10 человек</option>
-<option value="99">Без лимита (клановый ивент / РБ)</option>
+<option value="99">Без лимита (клановый ивент)</option>
 </select>
-<label>Комментарий / требования (необязательно)</label>
-<textarea id="raidDesc" rows="2" placeholder="Хирки, банки, 90+ шмот, сбор в ТС..."></textarea>
-<div style="display:flex;gap:8px;margin-top:12px;">
-<button id="createRaidBtn" class="btn btn-green" style="flex:1;">Опубликовать</button>
-<button id="cancelAdminBtn" class="btn btn-outline">Отмена</button>
+<label>Комментарий</label>
+<textarea id="rDesc" rows="2" placeholder="Хирки, банки, сбор в ТС..."></textarea>
+<div style="display:flex;gap:8px;margin-top:12px">
+<button id="pubBtn" class="btn gr" style="flex:1">Опубликовать</button>
+<button id="canBtn" class="btn ol">Отмена</button>
 </div>
 </div>
-<div id="raidsContainer"><div class="empty">Подключение к базе...</div></div>
+<div id="list"><div class="emp">Загрузка расписания...</div></div>
 <script>
-window.onerror=function(m){document.getElementById('raidsContainer').innerHTML='<div class="empty" style="color:#ff6b6b;">Ошибка: '+m+'</div>'};
-const h='https://gstatic.com';
-const s1=document.createElement('script');s1.src=h+'firebase-app-compat.js';
-s1.onload=()=>{const s2=document.createElement('script');s2.src=h+'firebase-firestore-compat.js';s2.onload=startApp;document.head.appendChild(s2)};
-document.head.appendChild(s1);
-function startApp(){
-firebase.initializeApp({apiKey:"AIzaSyCRECkzOm4-nw63Y4Ui_tO3Mc86gpp7Unc",authDomain:"https://firebaseapp.com",projectId:"pwclanfarm",storageBucket:"pwclanfarm.firebasestorage.app",messagingSenderId:"982692938917",appId:"1:982692938917:web:0102b73db0511d9c6e394c"});
-const db=firebase.firestore();
+const DB_URL="https://googleapis.com";
 const ADMINS="1890414162".split(",");
 const tg=window.Telegram&&window.Telegram.WebApp;
 if(tg){tg.ready();tg.expand()}
@@ -98,36 +83,63 @@ const u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
 const uid=u&&u.id?String(u.id):(localStorage.getItem('pw_id')||'g_'+Math.random().toString(36).slice(2,9));
 localStorage.setItem('pw_id',uid);
 const isAdm=ADMINS.indexOf(String(uid))!==-1;
-if(isAdm)document.getElementById('toggleAdminBtn').classList.remove('hidden');
-const nickIn=document.getElementById('playerNick'),clsSel=document.getElementById('playerClass');
+if(isAdm)document.getElementById('admBtn').classList.remove('hide');
+const nickIn=document.getElementById('nick'),clsSel=document.getElementById('cls');
 nickIn.value=localStorage.getItem('pw_nick')||(u?(u.first_name+(u.username?' (@'+u.username+')':'')):'');
 clsSel.value=localStorage.getItem('pw_cls')||'Оборотень';
 nickIn.oninput=()=>localStorage.setItem('pw_nick',nickIn.value.trim());
 clsSel.onchange=()=>localStorage.setItem('pw_cls',clsSel.value);
-const ap=document.getElementById('adminPanel');
-document.getElementById('toggleAdminBtn').onclick=()=>ap.classList.toggle('hidden');
-document.getElementById('cancelAdminBtn').onclick=()=>ap.classList.add('hidden');
-document.getElementById('raidPreset').onchange=(e)=>{if(e.target.value)document.getElementById('raidTitle').value=e.target.value};
-document.getElementById('createRaidBtn').onclick=async()=>{
-const title=document.getElementById('raidTitle').value.trim(),time=document.getElementById('raidTime').value.trim(),limit=Number(document.getElementById('raidLimit').value),desc=document.getElementById('raidDesc').value.trim();
+const box=document.getElementById('admBox');
+document.getElementById('admBtn').onclick=()=>box.classList.toggle('hide');
+document.getElementById('canBtn').onclick=()=>box.classList.add('hide');
+document.getElementById('preset').onchange=e=>{if(e.target.value)document.getElementById('rTitle').value=e.target.value};
+let raidsData={};
+async function loadRaids(){
+try{
+const res=await fetch(DB_URL);
+const data=await res.json();
+if(data.error)throw new Error(data.error.message);
+const docs=(data.documents||[]).map(d=>{
+const f=d.fields||{};
+const id=d.name.split('/').pop();
+let s={};try{s=JSON.parse(f.signupsJson&&f.signupsJson.stringValue||'{}')}catch(e){}
+return{id,title:f.title&&f.title.stringValue||'',time:f.time&&f.time.stringValue||'',limit:Number(f.limit&&f.limit.integerValue||6),desc:f.desc&&f.desc.stringValue||'',createdAt:Number(f.createdAt&&f.createdAt.integerValue||0),signups:s};
+}).sort((a,b)=>b.createdAt-a.createdAt);
+raidsData={};docs.forEach(r=>raidsData[r.id]=r);
+render(docs);
+}catch(e){
+document.getElementById('list').innerHTML='<div class="emp" style="color:#ff6b6b">Ошибка: '+e.message+'</div>';
+}
+}
+document.getElementById('pubBtn').onclick=async()=>{
+const title=document.getElementById('rTitle').value.trim(),time=document.getElementById('rTime').value.trim(),limit=Number(document.getElementById('rLimit').value),desc=document.getElementById('rDesc').value.trim();
 if(!title||!time)return alert('Укажи название и время!');
-try{await db.collection("raids").add({title,time,limit,desc,createdAt:Date.now(),signups:{}});document.getElementById('raidTitle').value='';document.getElementById('raidTime').value='';document.getElementById('raidDesc').value='';document.getElementById('raidPreset').value='';ap.classList.add('hidden')}catch(e){alert('Ошибка базы: '+e.message)}
+try{
+const res=await fetch(DB_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{title:{stringValue:title},time:{stringValue:time},limit:{integerValue:String(limit)},desc:{stringValue:desc},createdAt:{integerValue:String(Date.now())},signupsJson:{stringValue:'{}'}}})});
+const j=await res.json();if(j.error)throw new Error(j.error.message);
+document.getElementById('rTitle').value='';document.getElementById('rTime').value='';document.getElementById('rDesc').value='';document.getElementById('preset').value='';
+box.classList.add('hide');loadRaids();
+}catch(e){alert('Не удалось создать сбор: '+e.message)}
 };
-function badge(c){const m={'Оборотень':['c-wb','🐯'],'Жрец':['c-ep','🕊️'],'Друид':['c-wf','🦊'],'Воин':['c-wr','⚔️'],'Маг':['c-mg','🔥'],'Лучник':['c-ea','🏹']};const i=m[c]||['c-wb','👤'];return '<span class="badge '+i[0]+'">'+i[1]+' '+c+'</span>'}
-window.signup=async(id,st,cur,lim)=>{
-const nick=nickIn.value.trim();if(!nick){alert('Сначала впиши игровой ник сверху!');nickIn.focus();return}
-let cnt=0;Object.keys(cur||{}).forEach(k=>{if(k!==uid&&cur[k].status==='go')cnt++});
-let fst=st;if(st==='go'&&cnt>=lim){fst='reserve';alert('Основа ('+lim+' мест) заполнена! Ты записан в Запас.')}
-const p={};p['signups.'+uid]={nick,cls:clsSel.value,status:fst,updatedAt:Date.now()};
-await db.collection("raids").doc(id).update(p);
+window.goSign=async(id,st)=>{
+const nick=nickIn.value.trim();if(!nick){alert('Впиши игровой ник сверху!');nickIn.focus();return}
+const r=raidsData[id];if(!r)return;
+const s=Object.assign({},r.signups);
+let cnt=0;Object.keys(s).forEach(k=>{if(k!==uid&&s[k].status==='go')cnt++});
+let fst=st;if(st==='go'&&cnt>=r.limit){fst='reserve';alert('Основа ('+r.limit+' мест) заполнена! Ты в Запасе.')}
+s[uid]={nick,cls:clsSel.value,status:fst,at:Date.now()};
+await fetch(DB_URL+'/'+id+'?updateMask.fieldPaths=signupsJson',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{signupsJson:{stringValue:JSON.stringify(s)}}})});
+loadRaids();
 };
-window.delRaid=async(id)=>{if(confirm('Удалить сбор?'))await db.collection("raids").doc(id).delete()};
-db.collection("raids").orderBy("createdAt","desc").onSnapshot(snap=>{
-const box=document.getElementById('raidsContainer');
-if(snap.empty){box.innerHTML='<div class="empty">Пока активных сборов нет.<br>Нажми «+ Сбор» сверху!</div>';return}
-box.innerHTML='';
-snap.forEach(d=>{
-const r=d.data(),id=d.id,s=r.signups||{},ent=Object.values(s).sort((a,b)=>a.updatedAt-b.updatedAt);
+window.delR=async(id)=>{
+if(!confirm('Удалить сбор?'))return;
+await fetch(DB_URL+'/'+id,{method:'DELETE'});loadRaids();
+};
+function bdg(c){const m={'Оборотень':['#8d5524','🐯'],'Жрец':['#b8860b','🕊️'],'Друид':['#9c27b0','🦊'],'Воин':['#d32f2f','⚔️'],'Маг':['#1976d2','🔥'],'Лучник':['#388e3c','🏹']};const i=m[c]||['#555','👤'];return '<span class="bg" style="background:'+i[0]+'">'+i[1]+' '+c+'</span>'}
+function render(docs){
+const el=document.getElementById('list');
+if(!docs.length){el.innerHTML='<div class="emp">Пока активных сборов нет.<br>Нажми «+ Сбор» сверху!</div>';return}
+el.innerHTML=docs.map(r=>{
+const ent=Object.values(r.signups).sort((a,b)=>a.at-b.at);
 const go=ent.filter(x=>x.status==='go'),res=ent.filter(x=>x.status==='reserve'),no=ent.filter(x=>x.status==='no');
 const lt=r.limit>=99?(go.length+' чел.'):(go.length+' / '+r.limit);
-const c=document.createElement('div');c.className='card';
