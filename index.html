@@ -82,7 +82,7 @@ tgScript.onerror = init;
 document.head.appendChild(tgScript);
 
 function init() {
-  const DB_URL = proto + 'https://googleapis.com' + '/v1/projects/pwclanfarm/databases/(default)/documents/raids';
+  const DB_URL = 'https://' + 'https://googleapis.com' + '/v1/projects/pwclanfarm/databases/(default)/documents/raids';
   const ADMIN_ID = '1890414162';
   const tg = window.Telegram && window.Telegram.WebApp;
   if (tg) { tg.ready(); tg.expand(); }
