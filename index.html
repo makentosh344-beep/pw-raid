@@ -231,3 +231,103 @@ function init() {
     await fetch(DB_URL + '/' + id + '?updateMask.fieldPaths=signupsJson', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fields: { signupsJson: { stringValue: JSON.stringify(s) } } })
+    });
+    loadRaids();
+  }
+
+  async function delRaid(id) {
+    if (!confirm('Удалить этот сбор?')) return;
+    await fetch(DB_URL + '/' + id, { method: 'DELETE' });
+    loadRaids();
+  }
+
+  function render(docs) {
+    const listEl = document.getElementById('list');
+    listEl.innerHTML = '';
+
+    if (!docs.length) {
+      listEl.appendChild(el('div', 'emp', 'Пока активных сборов нет. Нажми «+ Сбор» сверху!'));
+      return;
+    }
+
+    docs.forEach(r => {
+      const card = el('div', 'card');
+      const hd = el('div', 'hd');
+      hd.appendChild(el('div', 'tt', r.title));
+      if (isAdmin) {
+        const delBtn = el('button', 'btn sm ol', '✕');
+        delBtn.onclick = () => delRaid(r.id);
+        hd.appendChild(delBtn);
+      }
+      card.appendChild(hd);
+
+      const ent = Object.values(r.signups).sort((a, b) => a.at - b.at);
+      const go = ent.filter(x => x.status === 'go');
+      const res = ent.filter(x => x.status === 'reserve');
+      const no = ent.filter(x => x.status === 'no');
+      const lt = r.limit >= 99 ? (go.length + ' чел.') : (go.length + ' / ' + r.limit);
+
+      card.appendChild(el('div', 'tm', '🕒 ' + r.time + ' • Состав: ' + lt));
+      if (r.desc) card.appendChild(el('div', 'ds', r.desc));
+
+      const act = el('div', 'act');
+      const bGo = el('button', 'btn sm gr', '✅ Пойду');
+      const bRes = el('button', 'btn sm yl', '⏳ Запас');
+      const bNo = el('button', 'btn sm rd', '❌ Не пойду');
+      bGo.onclick = () => goSign(r.id, 'go');
+      bRes.onclick = () => goSign(r.id, 'reserve');
+      bNo.onclick = () => goSign(r.id, 'no');
+      act.appendChild(bGo);
+      act.appendChild(bRes);
+      act.appendChild(bNo);
+      card.appendChild(act);
+
+      card.appendChild(el('div', 'lb', 'В пати (' + lt + ')'));
+      const plGo = el('div', 'pl');
+      if (go.length) {
+        go.forEach(x => {
+          const item = el('div', 'pi');
+          item.appendChild(el('span', '', x.nick));
+          item.appendChild(makeBadge(x.cls));
+          plGo.appendChild(item);
+        });
+      } else {
+        const emptyPl = el('div', '', 'Пока никого нет');
+        emptyPl.style.fontSize = '12px';
+        emptyPl.style.color = 'var(--hnt)';
+        plGo.appendChild(emptyPl);
+      }
+      card.appendChild(plGo);
+
+      if (res.length) {
+        card.appendChild(el('div', 'lb', 'Запас (' + res.length + ')'));
+        const plRes = el('div', 'pl');
+        res.forEach(x => {
+          const item = el('div', 'pi');
+          item.appendChild(el('span', '', x.nick));
+          item.appendChild(makeBadge(x.cls));
+          plRes.appendChild(item);
+        });
+        card.appendChild(plRes);
+      }
+
+      if (no.length) {
+        card.appendChild(el('div', 'lb', 'Не пойдут (' + no.length + ')'));
+        const noTxt = el('div', '', no.map(x => x.nick).join(', '));
+        noTxt.style.fontSize = '12px';
+        noTxt.style.color = 'var(--hnt)';
+        card.appendChild(noTxt);
+      }
+
+      listEl.appendChild(card);
+    });
+  }
+
+  loadRaids();
+  setInterval(loadRaids, 10000);
+}
+</script>
+</body>
+</html>
+
