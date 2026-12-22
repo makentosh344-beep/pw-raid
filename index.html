@@ -113,102 +113,99 @@
   </div>
 
   <div id="raidsContainer">
-    <div class="empty">Загрузка расписания...</div>
+    <div class="empty">Подключение к базе...</div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://gstatic.com";
-    import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy } from "https://gstatic.com";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyCRECkzOm4-nw63Y4Ui_tO3Mc86gpp7Unc",
-      authDomain: "https://firebaseapp.com",
-      projectId: "pwclanfarm",
-      storageBucket: "pwclanfarm.firebasestorage.app",
-      messagingSenderId: "982692938917",
-      appId: "1:982692938917:web:0102b73db0511d9c6e394c",
-      measurementId: "G-W9X4REGZ72"
+  <script>
+    window.onerror = function(msg) {
+      document.getElementById('raidsContainer').innerHTML = '<div class="empty" style="color:#ff6b6b;">Ошибка скрипта: ' + msg + '</div>';
     };
 
-    const ADMIN_IDS = "1890414162".split(",").map(Number);
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const tg = window.Telegram?.WebApp;
-
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
-
-    const tgUser = tg?.initDataUnsafe?.user;
-    const userId = tgUser?.id ? String(tgUser.id) : (localStorage.getItem('pw_fallback_id') || 'guest_' + Math.random().toString(36).slice(2, 9));
-    localStorage.setItem('pw_fallback_id', userId);
-
-    const isAdmin = ADMIN_IDS.includes(Number(userId));
-    if (isAdmin) {
-      document.getElementById('toggleAdminBtn').classList.remove('hidden');
-    }
-
-    const nickInput = document.getElementById('playerNick');
-    const classSelect = document.getElementById('playerClass');
-
-    const defaultTgName = tgUser ? (tgUser.first_name + (tgUser.username ? ` (@${tgUser.username})` : '')) : '';
-    nickInput.value = localStorage.getItem('pw_nick') || defaultTgName;
-    classSelect.value = localStorage.getItem('pw_class') || 'Оборотень';
-
-    nickInput.addEventListener('input', () => localStorage.setItem('pw_nick', nickInput.value.trim()));
-    classSelect.addEventListener('change', () => localStorage.setItem('pw_class', classSelect.value));
-
-    const adminPanel = document.getElementById('adminPanel');
-    document.getElementById('toggleAdminBtn').onclick = () => adminPanel.classList.toggle('hidden');
-    document.getElementById('cancelAdminBtn').onclick = () => adminPanel.classList.add('hidden');
-
-    document.getElementById('raidPreset').onchange = (e) => {
-      if (e.target.value) document.getElementById('raidTitle').value = e.target.value;
+    const s1 = document.createElement('script');
+    s1.src = 'https://gstatic.com' + 'firebasejs/10.12.2/firebase-app-compat.js';
+    s1.onload = () => {
+      const s2 = document.createElement('script');
+      s2.src = 'https://gstatic.com' + 'firebasejs/10.12.2/firebase-firestore-compat.js';
+      s2.onload = initApp;
+      document.head.appendChild(s2);
     };
+    document.head.appendChild(s1);
 
-    document.getElementById('createRaidBtn').onclick = async () => {
-      const title = document.getElementById('raidTitle').value.trim();
-      const time = document.getElementById('raidTime').value.trim();
-      const limit = Number(document.getElementById('raidLimit').value);
-      const desc = document.getElementById('raidDesc').value.trim();
-
-      if (!title || !time) {
-        alert('Укажи название сбора и время!');
-        return;
-      }
-
-      try {
-        await addDoc(collection(db, "raids"), {
-          title,
-          time,
-          limit,
-          desc,
-          createdAt: Date.now(),
-          signups: {}
-        });
-        document.getElementById('raidTitle').value = '';
-        document.getElementById('raidTime').value = '';
-        document.getElementById('raidDesc').value = '';
-        document.getElementById('raidPreset').value = '';
-        adminPanel.classList.add('hidden');
-      } catch (err) {
-        alert('Ошибка базы данных. Проверь, включен ли Firestore в Test Mode: ' + err.message);
-      }
-    };
-
-    function getClassBadge(cls) {
-      const map = {
-        'Оборотень': { code: 'c-wb', icon: '🐯' },
-        'Жрец': { code: 'c-ep', icon: '🕊️' },
-        'Друид': { code: 'c-wf', icon: '🦊' },
-        'Воин': { code: 'c-wr', icon: '⚔️' },
-        'Маг': { code: 'c-mg', icon: '🔥' },
-        'Лучник': { code: 'c-ea', icon: '🏹' }
+    function initApp() {
+      const firebaseConfig = {
+        apiKey: "AIzaSyCRECkzOm4-nw63Y4Ui_tO3Mc86gpp7Unc",
+        authDomain: "pwclanfarm." + "firebaseapp.com",
+        projectId: "pwclanfarm",
+        storageBucket: "pwclanfarm." + "firebasestorage.app",
+        messagingSenderId: "982692938917",
+        appId: "1:982692938917:web:0102b73db0511d9c6e394c"
       };
-      const info = map[cls] || { code: 'c-wb', icon: '👤' };
-      return `<span class="badge ${info.code}">${info.icon} ${cls}</span>`;
-    }
 
-    window.setSignup = async (raidId, status, currentSignups, limit) => {
+      firebase.initializeApp(firebaseConfig);
+      const db = firebase.firestore();
+
+      const ADMIN_IDS = "1890414162".split(",");
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg) {
+        tg.ready();
+        tg.expand();
+      }
+
+      const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+      const userId = tgUser && tgUser.id ? String(tgUser.id) : (localStorage.getItem('pw_fallback_id') || 'guest_' + Math.random().toString(36).slice(2, 9));
+      localStorage.setItem('pw_fallback_id', userId);
+
+      const isAdmin = ADMIN_IDS.indexOf(String(userId)) !== -1;
+      if (isAdmin) {
+        document.getElementById('toggleAdminBtn').classList.remove('hidden');
+      }
+
+      const nickInput = document.getElementById('playerNick');
+      const classSelect = document.getElementById('playerClass');
+      const defaultTgName = tgUser ? (tgUser.first_name + (tgUser.username ? ' (@' + tgUser.username + ')' : '')) : '';
+      nickInput.value = localStorage.getItem('pw_nick') || defaultTgName;
+      classSelect.value = localStorage.getItem('pw_class') || 'Оборотень';
+
+      nickInput.addEventListener('input', () => localStorage.setItem('pw_nick', nickInput.value.trim()));
+      classSelect.addEventListener('change', () => localStorage.setItem('pw_class', classSelect.value));
+
+      const adminPanel = document.getElementById('adminPanel');
+      document.getElementById('toggleAdminBtn').onclick = () => adminPanel.classList.toggle('hidden');
+      document.getElementById('cancelAdminBtn').onclick = () => adminPanel.classList.add('hidden');
+      document.getElementById('raidPreset').onchange = (e) => {
+        if (e.target.value) document.getElementById('raidTitle').value = e.target.value;
+      };
+
+      document.getElementById('createRaidBtn').onclick = async () => {
+        const title = document.getElementById('raidTitle').value.trim();
+        const time = document.getElementById('raidTime').value.trim();
+        const limit = Number(document.getElementById('raidLimit').value);
+        const desc = document.getElementById('raidDesc').value.trim();
+
+        if (!title || !time) {
+          alert('Укажи название сбора и время!');
+          return;
+        }
+
+        try {
+          await db.collection("raids").add({
+            title: title,
+            time: time,
+            limit: limit,
+            desc: desc,
+            createdAt: Date.now(),
+            signups: {}
+          });
+          document.getElementById('raidTitle').value = '';
+          document.getElementById('raidTime').value = '';
+          document.getElementById('raidDesc').value = '';
+          document.getElementById('raidPreset').value = '';
+          adminPanel.classList.add('hidden');
+        } catch (err) {
+          alert('Ошибка записи в базу: ' + err.message);
+        }
+      };
+
+      function getClassBadge(cls) {
+        const map = {
+          'Оборотень': { code: 'c-wb', icon: '🐯' },
