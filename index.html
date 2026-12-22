@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>PW 1.3.6 — Расписание фарма</title>
-<script src="https://telegram.org"></script>
 <style>
 :root{--bg:var(--tg-theme-bg-color,#17212b);--sec:var(--tg-theme-secondary-bg-color,#232e3c);--txt:var(--tg-theme-text-color,#f5f5f5);--hnt:var(--tg-theme-hint-color,#708499);--btn:var(--tg-theme-button-color,#5288c1);--btxt:var(--tg-theme-button-text-color,#fff)}
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
@@ -73,73 +72,162 @@ label{font-size:12px;color:var(--hnt);display:block;margin:8px 0 4px}
 <button id="canBtn" class="btn ol">Отмена</button>
 </div>
 </div>
-<div id="list"><div class="emp">Загрузка расписания...</div></div>
+<div id="list"><div class="emp">Загрузка...</div></div>
 <script>
-const DB_URL="https://googleapis.com";
-const ADMINS="1890414162".split(",");
-const tg=window.Telegram&&window.Telegram.WebApp;
-if(tg){tg.ready();tg.expand()}
-const u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
-const uid=u&&u.id?String(u.id):(localStorage.getItem('pw_id')||'g_'+Math.random().toString(36).slice(2,9));
-localStorage.setItem('pw_id',uid);
-const isAdm=ADMINS.indexOf(String(uid))!==-1;
-if(isAdm)document.getElementById('admBtn').classList.remove('hide');
-const nickIn=document.getElementById('nick'),clsSel=document.getElementById('cls');
-nickIn.value=localStorage.getItem('pw_nick')||(u?(u.first_name+(u.username?' (@'+u.username+')':'')):'');
-clsSel.value=localStorage.getItem('pw_cls')||'Оборотень';
-nickIn.oninput=()=>localStorage.setItem('pw_nick',nickIn.value.trim());
-clsSel.onchange=()=>localStorage.setItem('pw_cls',clsSel.value);
-const box=document.getElementById('admBox');
-document.getElementById('admBtn').onclick=()=>box.classList.toggle('hide');
-document.getElementById('canBtn').onclick=()=>box.classList.add('hide');
-document.getElementById('preset').onchange=e=>{if(e.target.value)document.getElementById('rTitle').value=e.target.value};
-let raidsData={};
-async function loadRaids(){
-try{
-const res=await fetch(DB_URL);
-const data=await res.json();
-if(data.error)throw new Error(data.error.message);
-const docs=(data.documents||[]).map(d=>{
-const f=d.fields||{};
-const id=d.name.split('/').pop();
-let s={};try{s=JSON.parse(f.signupsJson&&f.signupsJson.stringValue||'{}')}catch(e){}
-return{id,title:f.title&&f.title.stringValue||'',time:f.time&&f.time.stringValue||'',limit:Number(f.limit&&f.limit.integerValue||6),desc:f.desc&&f.desc.stringValue||'',createdAt:Number(f.createdAt&&f.createdAt.integerValue||0),signups:s};
-}).sort((a,b)=>b.createdAt-a.createdAt);
-raidsData={};docs.forEach(r=>raidsData[r.id]=r);
-render(docs);
-}catch(e){
-document.getElementById('list').innerHTML='<div class="emp" style="color:#ff6b6b">Ошибка: '+e.message+'</div>';
-}
-}
-document.getElementById('pubBtn').onclick=async()=>{
-const title=document.getElementById('rTitle').value.trim(),time=document.getElementById('rTime').value.trim(),limit=Number(document.getElementById('rLimit').value),desc=document.getElementById('rDesc').value.trim();
-if(!title||!time)return alert('Укажи название и время!');
-try{
-const res=await fetch(DB_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{title:{stringValue:title},time:{stringValue:time},limit:{integerValue:String(limit)},desc:{stringValue:desc},createdAt:{integerValue:String(Date.now())},signupsJson:{stringValue:'{}'}}})});
-const j=await res.json();if(j.error)throw new Error(j.error.message);
-document.getElementById('rTitle').value='';document.getElementById('rTime').value='';document.getElementById('rDesc').value='';document.getElementById('preset').value='';
-box.classList.add('hide');loadRaids();
-}catch(e){alert('Не удалось создать сбор: '+e.message)}
-};
-window.goSign=async(id,st)=>{
-const nick=nickIn.value.trim();if(!nick){alert('Впиши игровой ник сверху!');nickIn.focus();return}
-const r=raidsData[id];if(!r)return;
-const s=Object.assign({},r.signups);
-let cnt=0;Object.keys(s).forEach(k=>{if(k!==uid&&s[k].status==='go')cnt++});
-let fst=st;if(st==='go'&&cnt>=r.limit){fst='reserve';alert('Основа ('+r.limit+' мест) заполнена! Ты в Запасе.')}
-s[uid]={nick,cls:clsSel.value,status:fst,at:Date.now()};
-await fetch(DB_URL+'/'+id+'?updateMask.fieldPaths=signupsJson',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{signupsJson:{stringValue:JSON.stringify(s)}}})});
-loadRaids();
-};
-window.delR=async(id)=>{
-if(!confirm('Удалить сбор?'))return;
-await fetch(DB_URL+'/'+id,{method:'DELETE'});loadRaids();
-};
-function bdg(c){const m={'Оборотень':['#8d5524','🐯'],'Жрец':['#b8860b','🕊️'],'Друид':['#9c27b0','🦊'],'Воин':['#d32f2f','⚔️'],'Маг':['#1976d2','🔥'],'Лучник':['#388e3c','🏹']};const i=m[c]||['#555','👤'];return '<span class="bg" style="background:'+i[0]+'">'+i[1]+' '+c+'</span>'}
-function render(docs){
-const el=document.getElementById('list');
-if(!docs.length){el.innerHTML='<div class="emp">Пока активных сборов нет.<br>Нажми «+ Сбор» сверху!</div>';return}
-el.innerHTML=docs.map(r=>{
-const ent=Object.values(r.signups).sort((a,b)=>a.at-b.at);
-const go=ent.filter(x=>x.status==='go'),res=ent.filter(x=>x.status==='reserve'),no=ent.filter(x=>x.status==='no');
-const lt=r.limit>=99?(go.length+' чел.'):(go.length+' / '+r.limit);
+const proto = 'ht' + 'tps:' + '//';
+const tgScript = document.createElement('script');
+tgScript.src = proto + 'telegram.org' + '/js/telegram-web-app.js';
+tgScript.onload = init;
+tgScript.onerror = init;
+document.head.appendChild(tgScript);
+
+function init() {
+  const DB_URL = proto + 'https://googleapis.com' + '/v1/projects/pwclanfarm/databases/(default)/documents/raids';
+  const ADMIN_ID = '1890414162';
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg) { tg.ready(); tg.expand(); }
+
+  const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+  const uid = (u && u.id) ? String(u.id) : (localStorage.getItem('pw_uid') || ('u_' + Math.random().toString(36).slice(2, 9)));
+  localStorage.setItem('pw_uid', uid);
+
+  const isAdmin = (uid === ADMIN_ID);
+  if (isAdmin) {
+    document.getElementById('admBtn').classList.remove('hide');
+  }
+
+  const nickIn = document.getElementById('nick');
+  const clsSel = document.getElementById('cls');
+  const defName = u ? (u.first_name + (u.username ? ' (@' + u.username + ')' : '')) : '';
+  nickIn.value = localStorage.getItem('pw_nick') || defName;
+  clsSel.value = localStorage.getItem('pw_cls') || 'Оборотень';
+  nickIn.oninput = () => localStorage.setItem('pw_nick', nickIn.value.trim());
+  clsSel.onchange = () => localStorage.setItem('pw_cls', clsSel.value);
+
+  const box = document.getElementById('admBox');
+  document.getElementById('admBtn').onclick = () => box.classList.toggle('hide');
+  document.getElementById('canBtn').onclick = () => box.classList.add('hide');
+  document.getElementById('preset').onchange = (e) => {
+    if (e.target.value) document.getElementById('rTitle').value = e.target.value;
+  };
+
+  let raidsMap = {};
+
+  function el(tag, cls, txt) {
+    const d = document.createElement(tag);
+    if (cls) d.className = cls;
+    if (txt !== undefined) d.textContent = txt;
+    return d;
+  }
+
+  function makeBadge(c) {
+    const m = {
+      'Оборотень': ['#8d5524', '🐯'],
+      'Жрец': ['#b8860b', '🕊️'],
+      'Друид': ['#9c27b0', '🦊'],
+      'Воин': ['#d32f2f', '⚔️'],
+      'Маг': ['#1976d2', '🔥'],
+      'Лучник': ['#388e3c', '🏹']
+    };
+    const info = m[c] || ['#555', '👤'];
+    const b = el('span', 'bg', info[1] + ' ' + c);
+    b.style.background = info[0];
+    return b;
+  }
+
+  async function loadRaids() {
+    const listEl = document.getElementById('list');
+    try {
+      const res = await fetch(DB_URL);
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message);
+
+      const docs = (data.documents || []).map(d => {
+        const f = d.fields || {};
+        const id = d.name.split('/').pop();
+        let s = {};
+        try { s = JSON.parse((f.signupsJson && f.signupsJson.stringValue) || '{}'); } catch (e) {}
+        return {
+          id: id,
+          title: (f.title && f.title.stringValue) || '',
+          time: (f.time && f.time.stringValue) || '',
+          limit: Number((f.limit && f.limit.integerValue) || 6),
+          desc: (f.desc && f.desc.stringValue) || '',
+          createdAt: Number((f.createdAt && f.createdAt.integerValue) || 0),
+          signups: s
+        };
+      }).sort((a, b) => b.createdAt - a.createdAt);
+
+      raidsMap = {};
+      docs.forEach(r => { raidsMap[r.id] = r; });
+      render(docs);
+    } catch (e) {
+      listEl.innerHTML = '';
+      const errDiv = el('div', 'emp', 'Ошибка базы: ' + e.message);
+      errDiv.style.color = '#ff6b6b';
+      listEl.appendChild(errDiv);
+    }
+  }
+
+  document.getElementById('pubBtn').onclick = async () => {
+    const title = document.getElementById('rTitle').value.trim();
+    const time = document.getElementById('rTime').value.trim();
+    const limit = Number(document.getElementById('rLimit').value);
+    const desc = document.getElementById('rDesc').value.trim();
+    if (!title || !time) return alert('Укажи название и время!');
+
+    try {
+      const res = await fetch(DB_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fields: {
+            title: { stringValue: title },
+            time: { stringValue: time },
+            limit: { integerValue: String(limit) },
+            desc: { stringValue: desc },
+            createdAt: { integerValue: String(Date.now()) },
+            signupsJson: { stringValue: '{}' }
+          }
+        })
+      });
+      const j = await res.json();
+      if (j.error) throw new Error(j.error.message);
+
+      document.getElementById('rTitle').value = '';
+      document.getElementById('rTime').value = '';
+      document.getElementById('rDesc').value = '';
+      document.getElementById('preset').value = '';
+      box.classList.add('hide');
+      loadRaids();
+    } catch (e) {
+      alert('Не удалось создать сбор: ' + e.message);
+    }
+  };
+
+  async function goSign(id, st) {
+    const nick = nickIn.value.trim();
+    if (!nick) {
+      alert('Сначала впиши игровой ник сверху!');
+      nickIn.focus();
+      return;
+    }
+    const r = raidsMap[id];
+    if (!r) return;
+
+    const s = Object.assign({}, r.signups);
+    let cnt = 0;
+    Object.keys(s).forEach(k => {
+      if (k !== uid && s[k].status === 'go') cnt++;
+    });
+
+    let fst = st;
+    if (st === 'go' && cnt >= r.limit) {
+      fst = 'reserve';
+      alert('Основа (' + r.limit + ' мест) уже заполнена! Ты записан в Запас.');
+    }
+
+    s[uid] = { nick: nick, cls: clsSel.value, status: fst, at: Date.now() };
+    await fetch(DB_URL + '/' + id + '?updateMask.fieldPaths=signupsJson', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
